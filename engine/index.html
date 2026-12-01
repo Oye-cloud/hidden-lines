@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Engine · Hidden Lines</title>
+<meta name="description" content="The engine from Hidden Lines Episode 1: an interactive 3D cutaway you can slow down, step through and spin round.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sheet.css">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/engine-brand.css">
+<link rel="icon" href="../assets/watermark-150.png">
+<meta property="og:title" content="The Engine · Hidden Lines">
+<meta property="og:image" content="../assets/thumb-ep01.png">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<!-- data-mechanism: a file in js/mechanisms/ (override with ?m=). data-layout: sheet | figure (override with ?layout=). -->
+<body data-mechanism="engine">
+  <noscript><p class="nojs">This drawing needs JavaScript to run the 3D model.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/director.js"></script>
+  <script src="js/engine-brand.js"></script>
+</body>
+</html>

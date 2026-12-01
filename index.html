@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden Lines · everyday machines, taken apart</title>
+<meta name="description" content="Hidden Lines takes one everyday machine apart each week in 3D. Theo asks the questions, Mara pulls the parts out, and every episode comes with the machine for you to play with.">
+<meta property="og:title" content="Hidden Lines · everyday machines, taken apart">
+<meta property="og:description" content="Theo asks the questions. Mara pulls the parts out. Play with every machine yourself.">
+<meta property="og:image" content="assets/thumb-ep01.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/watermark-150.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="assets/watermark-150.png" alt=""><b>HIDDEN LINES</b></a>
+  <nav><a href="#episodes">Episodes</a><a href="#hosts">Hosts</a><a class="yt" data-yt="channel" hidden>YouTube ↗</a></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">A new machine every week</span>
+      <h1>Everyday machines, <em>taken apart.</em></h1>
+      <p>Theo asks the questions you'd ask. Mara answers by pulling the parts out, one at a time, while the machine keeps running. Every episode comes with the machine itself, so you can take it apart too.</p>
+      <div class="ctas">
+        <a class="btn primary" href="engine/">Play with the engine <span>→</span></a>
+        <a class="btn" data-yt="ep01" hidden>Watch Episode 1</a>
+      </div>
+    </div>
+    <figure class="hero-live">
+      <div class="frame">
+        <iframe data-src="engine/?layout=figure" title="The engine from Episode 1, live"></iframe>
+        <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+      </div>
+      <figcaption><span>LIVE</span> The engine from Episode 1. Drag it to spin it round.</figcaption>
+    </figure>
+  </section>
+
+  <section class="hosts" id="hosts">
+    <article class="host theo">
+      <span class="tag">THEO</span>
+      <h3>The novice</h3>
+      <p>Asks what you'd ask, out loud, and doesn't let go until it makes sense.</p>
+    </article>
+    <article class="host mara">
+      <span class="tag">MARA</span>
+      <h3>The engineer</h3>
+      <p>Answers by taking the thing apart: "Let's bring that part out."</p>
+    </article>
+  </section>
+
+  <section class="episodes" id="episodes">
+    <h2><span>Episodes</span></h2>
+    <article class="ep">
+      <a class="thumb" href="engine/"><img src="assets/thumb-ep01.png" alt="Episode 1 thumbnail: the engine" loading="lazy"></a>
+      <div class="ep-body">
+        <span class="eyebrow">EP 01 · The engine</span>
+        <h3>Is my mechanic having me on?</h3>
+        <p>Theo's mechanic wants £400 to change his timing belt. Mara opens up a running engine (piston, valves, cams, belt) until he can decide for himself, and shows what a snapped belt does.</p>
+        <div class="ctas">
+          <a class="btn primary" href="engine/">Play with the engine <span>→</span></a>
+          <a class="btn" data-yt="ep01" hidden>Watch on YouTube</a>
+        </div>
+      </div>
+    </article>
+    <article class="ep next">
+      <div class="ep-body">
+        <span class="eyebrow">EP 02 · Coming next</span>
+        <h3>Why does a bike pump get harder the more you pump?</h3>
+        <p>The answer is hiding in one tiny valve.</p>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <p>Mara and Theo are AI-voiced hosts. The machines are real-time 3D: built on the <a href="engine/LICENSE-inkworks">Inkworks kit</a> and <a href="engine/vendor/three/LICENSE">three.js</a>, both MIT-licensed.</p>
+  <p class="mono">HIDDEN LINES · DWG HL-000 · NTS</p>
+</footer>
+<script src="links.js"></script>
+<script>
+  // the live engine only loads where it is shown (it is hidden on phones)
+  const live = document.querySelector('.hero-live iframe');
+  if (matchMedia('(min-width: 861px)').matches) live.src = live.dataset.src;
+</script>
+</body>
+</html>

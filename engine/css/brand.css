@@ -1,0 +1,14 @@
+/* Hidden Lines brand layer over the Inkworks sheet. Prototype: tokens and type only. */
+:root {
+  --paper: #F6F7F4;
+  --ink: #1A2130;
+  --ink-2: #4A5466;
+  --ink-3: #8A93A3;
+  --pw: #D23F2A;
+  --grid: rgba(26, 33, 48, .05);
+  --grid-major: rgba(26, 33, 48, .10);
+  --sans: "IBM Plex Sans", "Helvetica Neue", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Menlo, monospace;
+  --serif: "Barlow Condensed", "DIN Condensed", "Arial Narrow", sans-serif;
+}
+h1, .title, [class*="headline"] { text-transform: uppercase; letter-spacing: .01em; font-weight: 700; }
