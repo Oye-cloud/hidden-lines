@@ -1,7 +1,0 @@
-.hl-bar { position: fixed; top: 34px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; gap: 0; border: 1.5px solid var(--ink, #1A2130); background: var(--paper, #F6F7F4); }
-.hl-bar a { display: block; padding: 7px 12px 6px; font: 600 12px/1 "IBM Plex Mono", Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: #1A2130; }
-.hl-bar a + a { border-left: 1.5px solid #1A2130; background: #C93A26; color: #fff; }
-.hl-bar a:hover b { color: #C93A26; }
-.hl-bar a:focus-visible { outline: 3px solid #C93A26; outline-offset: 2px; }
-@media (max-width: 960px) { .hl-bar { position: static; transform: none; margin: 0 0 6px; width: max-content; } }
-[hidden] { display: none !important; }

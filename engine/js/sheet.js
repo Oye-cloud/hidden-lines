@@ -31,7 +31,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
   if (mech.meta.pageTitle) document.title = mech.meta.pageTitle;
 
   /* ---------------- DOM ---------------- */
-  buildDom(mech, figure);
+  buildDom(mech, figure, layoutName);
 
   /* ---------------- state ---------------- */
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -215,9 +215,9 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
       const major = Math.abs(v / G.major - Math.round(v / G.major)) < 1e-6;
       const [x0, y0] = gPt(v, major ? 78 : 83), [x1, y1] = gPt(v, 91);
       s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${G.red != null && v >= G.red ? '#D23F2A' : INK_HEX}" stroke-width="${major ? 1.6 : 0.8}"/>`;
-      if (major) { const [tx, ty] = gPt(v, 66); s += `<text x="${tx}" y="${ty + 3.5}" text-anchor="middle" font-family="Geist Mono" font-size="10" fill="rgba(22,27,38,.8)">${G.tick ? G.tick(v) : v}</text>`; }
+      if (major) { const [tx, ty] = gPt(v, 66); s += `<text x="${tx}" y="${ty + 3.5}" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="rgba(22,27,38,.8)">${G.tick ? G.tick(v) : v}</text>`; }
     }
-    s += `<text x="100" y="58" text-anchor="middle" font-family="Geist Mono" font-size="7" letter-spacing="1.2" fill="rgba(22,27,38,.45)">${esc(G.label)}</text>`;
+    s += `<text x="100" y="58" text-anchor="middle" font-family="IBM Plex Mono" font-size="7" letter-spacing="1.2" fill="rgba(22,27,38,.45)">${esc(G.label)}</text>`;
     s += `<g id="needle"><line x1="100" y1="100" x2="100" y2="22" stroke="#D23F2A" stroke-width="2" stroke-linecap="round"/><line x1="100" y1="100" x2="100" y2="114" stroke="#D23F2A" stroke-width="2.2"/></g>`;
     s += `<circle cx="100" cy="100" r="6" fill="${PAPER_HEX}" stroke="${INK_HEX}" stroke-width="1.3"/>`;
     $('gauge').innerHTML = s;
@@ -228,6 +228,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     const v = G.value(state);
     $('gaugeVal').textContent = G.readout ? G.readout(v) : Math.round(v);
     needle.setAttribute('transform', `rotate(${A0 + (A1 - A0) * clamp01(v / G.max) + 90} 100 100)`);
+    const hm = $('hlMeter'); if (hm) hm.style.width = `${(clamp01(v / G.max) * 100).toFixed(1)}%`;
   }
 
   /* ---------------- cycle chart ---------------- */
@@ -258,7 +259,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     const top = 4, axisH = 16, rowH = (H - top - axisH) / rowCount();
     const xOf = (deg) => GUT + (W - GUT - 6) * deg / CYCLE;
     const b = bounds();
-    ctx.font = '500 10px Geist Mono';
+    ctx.font = '500 10px IBM Plex Mono';
     ctx.textBaseline = 'middle';
     for (let i = 0; i < N; i++) {
       const y = top + i * rowH;
@@ -353,7 +354,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     ctx.strokeStyle = 'rgba(22,27,38,.6)';
     ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
     ctx.fillStyle = 'rgba(22,27,38,.55)';
-    ctx.font = '500 19px Geist Mono';
+    ctx.font = '500 19px IBM Plex Mono';
     ctx.textAlign = 'right';
     ctx.fillText(plotMax >= 10 ? `${Math.round(plotMax)}` : plotMax.toFixed(1), padL - 8, padT + 6);
     ctx.fillText('0', padL - 8, H - padB + 2);
@@ -520,6 +521,14 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     const rect = (sel) => document.querySelector(sel)?.getBoundingClientRect();
     if (document.body.classList.contains('film') || q.has('film')) {
       // film: the whole frame is the stage; the film layer owns the camera
+    } else if (layoutName === 'hl' && document.body.dataset.embed) {
+      // embedded (the site's front page): the model alone fills the frame
+    } else if (layoutName === 'hl' && innerWidth > 1000) {
+      // Hidden Lines page: the model sits in the open area left of the control rail, above the chart strip
+      const slot = rect('.hl-slot');
+      fx = slot.left - r.left; fy = slot.top - r.top; fw = slot.width; fh = slot.height;
+    } else if (layoutName === 'hl') {
+      // phone: the stage is its own band at the top; the whole band is free
     } else if (figure) {
       const card = rect('.card'), head = rect('.fig-head'), foot = rect('.fig-foot');
       fx = card.left - r.left + 12; fw = card.width - 24;
@@ -537,7 +546,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
     const vFov = camera.fov * D2R;
     const tanV = Math.tan(vFov / 2) * (fh / vh);
     const tanH = Math.tan(vFov / 2) * camera.aspect * (fw / vw);
-    const radius = innerWidth < 700 ? (V.radiusCompact ?? V.radius * 1.2) : figure ? (V.radiusFigure ?? V.radius * 1.15) : V.radius;
+    const radius = document.body.dataset.embed ? V.radius * 0.8 : innerWidth < 700 ? (V.radiusCompact ?? V.radius * 1.2) : figure ? (V.radiusFigure ?? V.radius * 1.15) : V.radius;
     fitDist = radius / Math.min(tanV, tanH);
     fitDist = Math.min(Math.max(fitDist, controls.minDistance + 0.5), controls.maxDistance);
     kit.outlineMat.uniforms.uPx.value = (2 * Math.tan(vFov / 2) / vh) * 1.4;
@@ -601,7 +610,7 @@ export function createSheet(mech, { layout: forcedLayout } = {}) {
 /* =========================================================================
    DOM, generated from the mechanism so index.html stays generic
    ========================================================================= */
-function buildDom(mech, figure) {
+function buildDom(mech, figure, layoutName) {
   const m = mech.meta, P = mech.phases, N = mech.instances.count;
   const layerBtns = [...(mech.layers || []), { key: 'callouts', label: 'Labels', on: true }, { key: 'orbit', label: 'Orbit', on: false }]
     .map((l) => `<button class="tog${l.on !== false ? ' on' : ''}" data-layer="${l.key}" aria-pressed="${l.on !== false}">${esc(l.label)}</button>`).join('');
@@ -617,6 +626,57 @@ function buildDom(mech, figure) {
   const D = mech.driver;
   const actions = (mech.actions || []).map((a, k) => `<button class="act" id="act${k}" type="button">${esc(a.label)}</button>`).join('');
   const stage = `<div class="stage" id="stage"><canvas id="gl" aria-label="${esc(m.alt || 'Interactive 3D model')}"></canvas><svg class="leaders" id="leaders"></svg><div class="callouts" id="callouts"></div></div>`;
+
+  if (layoutName === 'hl') {
+    if (new URLSearchParams(location.search).has('embed')) document.body.dataset.embed = '1';
+    const lede = m.lede ? `<p>${esc(m.lede)}</p>` : '';
+    document.body.insertAdjacentHTML('afterbegin', `
+      <header class="hl-top">
+        <a class="hl-brand" href="../"><img src="../assets/watermark-150.png" alt=""><b>HIDDEN LINES</b></a>
+        <span class="hl-crumb">${esc(m.fig)} <i>/</i> ${esc(m.titleBlock?.title || '')}</span>
+        <a class="hl-watch" data-yt="ep01" hidden>Watch the episode ↗</a>
+      </header>
+      ${stage}
+      <div class="hl-slot" aria-hidden="true"></div>
+      <section class="hl-title"><span class="hl-k">Interactive · drag to spin</span><h1>${m.title}</h1>${lede}</section>
+      <div class="hl-status"><i></i><b id="statusSpeed">Shown at ${speedLabel(mech.speed ?? mech.speeds[0])} speed</b><span id="statusPlay">running</span></div>
+      <div class="hl-layers toggles" role="group" aria-label="Layers">${layerBtns}</div>
+      <aside class="hl-rail" aria-label="Controls">
+        <section class="hl-card hl-stroke" aria-live="polite">
+          <div class="hl-row"><span class="hl-k">${esc(mech.instances.label)} <span id="chipInst">1</span> · stroke</span>${focusSeg}</div>
+          <div class="phase-now">
+            <div class="phase-num" id="phaseNum">01</div>
+            <div><div class="phase-name" id="phaseName">${esc(P[0].name)}</div><div class="phase-nick" id="phaseNick"></div></div>
+          </div>
+          <ol class="phase-list" id="phaseList" style="grid-template-columns: repeat(${P.length}, 1fr)">
+            ${P.map((p, k) => `<li data-s="${k}" title="${esc(p.name)}" style="--c:${p.color}"><i>${k + 1}</i>${esc(p.list || p.nick)}</li>`).join('')}
+          </ol>
+          <p class="phase-text" id="phaseText"></p>
+          <dl class="readout" id="readout"></dl>
+        </section>
+        <section class="hl-card hl-drive">
+          <span class="hl-k">Engine speed</span>
+          <div class="hl-rpm"><b id="gaugeVal"></b><span>${esc(mech.gauge?.unit || '')}</span></div>
+          <div class="hl-meter"><i id="hlMeter"></i></div>
+          <svg id="gauge" viewBox="0 0 200 150" hidden></svg>
+          <div class="ctrl">
+            <div class="ctrl-row"><label for="drive">${esc(D.inputLabel)}</label><span id="driveVal"></span></div>
+            <input type="range" id="drive" min="0" max="100">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-row"><label>Slow motion</label><span id="slowVal">${speedLabel(mech.speed ?? mech.speeds[0])} speed</span></div>
+            <div class="seg seg-wide" id="slowSeg">${speeds}</div>
+          </div>
+          ${transport}
+        </section>
+      </aside>
+      <section class="hl-chart">
+        <div class="hl-row"><span class="hl-k">${esc(mech.chart?.label || 'Cycle chart')} · drag to scrub, click a row to follow it</span>
+          <ul class="key" aria-label="Key">${P.map((p) => `<li><i style="background:${p.color}"></i>${esc(p.key || p.name)}</li>`).join('')}</ul></div>
+        <canvas id="chart"></canvas>
+      </section>`);
+    return;
+  }
 
   if (figure) {
     document.body.insertAdjacentHTML('afterbegin', `
